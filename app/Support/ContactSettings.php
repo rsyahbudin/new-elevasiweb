@@ -22,9 +22,9 @@ class ContactSettings
                     return null;
                 }
 
-                $number = preg_replace('/\D/', '', (string) ($person['whatsapp_number'] ?? ''));
+                $number = WhatsAppNumber::toE164Digits((string) ($person['whatsapp_number'] ?? ''));
 
-                if ($number === '') {
+                if ($number === '' || ! WhatsAppNumber::isValid($number)) {
                     return null;
                 }
 
@@ -47,9 +47,9 @@ class ContactSettings
             return $persons;
         }
 
-        $fallback = preg_replace('/\D/', '', (string) ($contact['whatsapp_number'] ?? ''));
+        $fallback = WhatsAppNumber::toE164Digits((string) ($contact['whatsapp_number'] ?? ''));
 
-        if ($fallback === '') {
+        if ($fallback === '' || ! WhatsAppNumber::isValid($fallback)) {
             return [];
         }
 

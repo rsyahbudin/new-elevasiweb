@@ -11,6 +11,8 @@ return [
         'referral' => 'Tahu dari: :source',
     ],
     'validation' => [
+        'contact_required' => 'Isi nomor WhatsApp Anda.',
+        'contact_format' => 'Nomor WhatsApp belum benar. Isi mulai dari 8… tanpa 0 di depan.',
         'purpose_required' => 'Pilih jenis pekerjaan yang dibutuhkan.',
         'purpose_in' => 'Pilihan jenis pekerjaan tidak valid.',
         'purpose_detail_required' => 'Isi detail singkat untuk jenis pekerjaan ini.',

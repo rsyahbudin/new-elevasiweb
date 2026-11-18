@@ -6,6 +6,7 @@ use App\Actions\Images\OptimizeStoredImage;
 use App\Models\SiteSetting;
 use App\Support\CmsImageSpec;
 use App\Support\CmsValidation;
+use App\Support\WhatsAppNumber;
 use BackedEnum;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\ColorPicker;
@@ -213,8 +214,11 @@ class ManageSiteSettings extends Page implements HasForms
                                     ->schema([
                                         TextInput::make('contact.whatsapp_number')
                                             ->label('Nomor WhatsApp cadangan')
-                                            ->helperText('Dipakai hanya jika daftar Contact Person di bawah kosong. Format internasional tanpa +, contoh: 6281234567890')
-                                            ->rules(['nullable', 'regex:/^[0-9]{10,15}$/'])
+                                            ->prefix('+62')
+                                            ->helperText('Dipakai hanya jika daftar Contact Person di bawah kosong. Isi mulai dari 8… tanpa 0. Contoh: 81234567890')
+                                            ->formatStateUsing(fn (?string $state): string => WhatsAppNumber::toLocalInput((string) $state))
+                                            ->dehydrateStateUsing(fn (?string $state): string => WhatsAppNumber::toE164Digits((string) $state))
+                                            ->rules(['nullable', 'regex:/^8[0-9]{7,12}$/'])
                                             ->validationMessages(CmsValidation::whatsappNumber()),
                                         TextInput::make('contact.instagram_url')->label('URL Instagram')->url()->validationMessages(CmsValidation::url()),
                                         TextInput::make('contact.email')->label('Email')->email()->validationMessages(CmsValidation::email()),
@@ -237,8 +241,11 @@ class ManageSiteSettings extends Page implements HasForms
                                                 TextInput::make('role.en')->label('Jabatan (EN)'),
                                                 TextInput::make('whatsapp_number')
                                                     ->label('Nomor WhatsApp')
-                                                    ->helperText('Format internasional tanpa +, contoh: 6281234567890')
-                                                    ->rules(['required', 'regex:/^[0-9]{10,15}$/'])
+                                                    ->prefix('+62')
+                                                    ->helperText('Isi mulai dari 8… tanpa 0 di depan. Contoh: 81234567890')
+                                                    ->formatStateUsing(fn (?string $state): string => WhatsAppNumber::toLocalInput((string) $state))
+                                                    ->dehydrateStateUsing(fn (?string $state): string => WhatsAppNumber::toE164Digits((string) $state))
+                                                    ->rules(['required', 'regex:/^8[0-9]{7,12}$/'])
                                                     ->validationMessages(CmsValidation::whatsappNumber())
                                                     ->columnSpanFull(),
                                             ])
@@ -846,7 +853,7 @@ class ManageSiteSettings extends Page implements HasForms
             'inquiry_dialog_person_label' => ['id' => 'Hubungi', 'en' => 'Contact'],
             'inquiry_dialog_name_label' => ['id' => 'Nama', 'en' => 'Name'],
             'inquiry_dialog_contact_label' => ['id' => 'Nomor WhatsApp', 'en' => 'WhatsApp number'],
-            'inquiry_dialog_contact_placeholder' => ['id' => '08xxxxxxxxxx', 'en' => '08xxxxxxxxxx'],
+            'inquiry_dialog_contact_placeholder' => ['id' => '812xxxxxxx', 'en' => '812xxxxxxx'],
             'inquiry_dialog_message_label' => ['id' => 'Pesan', 'en' => 'Message'],
             'inquiry_dialog_message_placeholder' => [
                 'id' => 'Contoh: Saya ingin renovasi rumah 2 lantai di Jakarta Selatan, target mulai bulan depan.',

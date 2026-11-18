@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Support\PurposeOptions;
 use App\Support\ReferralOptions;
+use App\Support\WhatsAppNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,6 +14,17 @@ class StoreInquiryRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if (! $this->filled('contact')) {
+            return;
+        }
+
+        $this->merge([
+            'contact' => WhatsAppNumber::toDisplay((string) $this->input('contact')),
+        ]);
     }
 
     /**
@@ -32,7 +44,16 @@ class StoreInquiryRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:120'],
-            'contact' => ['required', 'string', 'max:150'],
+            'contact' => [
+                'required',
+                'string',
+                'max:20',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_string($value) || ! WhatsAppNumber::isValid($value)) {
+                        $fail(__('inquiry.validation.contact_format'));
+                    }
+                },
+            ],
             'message' => ['required', 'string', 'max:5000'],
             'source_page' => ['nullable', 'string', 'max:500'],
             'contact_person' => ['nullable', 'integer', 'min:0', 'max:1'],
@@ -73,6 +94,7 @@ class StoreInquiryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'contact.required' => __('inquiry.validation.contact_required'),
             'inquiry_purpose.required' => __('inquiry.validation.purpose_required'),
             'inquiry_purpose.in' => __('inquiry.validation.purpose_in'),
             'inquiry_purpose_detail.required' => __('inquiry.validation.purpose_detail_required'),

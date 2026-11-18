@@ -11,6 +11,8 @@ return [
         'referral' => 'Heard about you from: :source',
     ],
     'validation' => [
+        'contact_required' => 'Please enter your WhatsApp number.',
+        'contact_format' => 'WhatsApp number looks invalid. Enter it starting from 8… without a leading 0.',
         'purpose_required' => 'Please choose the type of work needed.',
         'purpose_in' => 'Please choose a valid work type.',
         'purpose_detail_required' => 'Please add a short detail for this work type.',

@@ -436,6 +436,12 @@ function SplashScreen() {
 //#endregion
 //#region resources/js/Components/WhatsAppInquiryDialog.jsx
 var fieldClass = "w-full rounded-xl border border-[rgba(27,28,26,0.1)] bg-[rgba(255,255,255,0.88)] px-4 py-3.5 text-base outline-none transition-[border-color,box-shadow,background-color] duration-300 focus:border-[rgb(31,122,70)] focus:bg-white focus:shadow-[0_0_0_3px_rgba(31,122,70,0.12)]";
+function sanitizeLocalWhatsAppInput(value) {
+	let digits = String(value ?? "").replace(/\D+/g, "");
+	if (digits.startsWith("62")) digits = digits.slice(2);
+	if (digits.startsWith("0")) digits = digits.slice(1);
+	return digits.slice(0, 13);
+}
 function WhatsAppInquiryDialog({ open, onClose, sourcePage, preferredPerson = null, copy }) {
 	const titleId = useId();
 	const descriptionId = useId();
@@ -769,16 +775,23 @@ function WhatsAppInquiryDialog({ open, onClose, sourcePage, preferredPerson = nu
 											className: "mb-2 block font-mono text-[10px] uppercase tracking-[0.1em] text-[rgba(27,28,26,0.45)]",
 											children: copy.contactLabel
 										}),
-										/* @__PURE__ */ jsx("input", {
-											id: "inquiry-contact",
-											type: "tel",
-											value: data.contact,
-											onChange: (event) => setData("contact", event.target.value),
-											className: fieldClass,
-											autoComplete: "tel",
-											inputMode: "tel",
-											placeholder: copy.contactPlaceholder,
-											required: true
+										/* @__PURE__ */ jsxs("div", {
+											className: `${fieldClass} flex items-center gap-2 py-0 pl-3 pr-0 focus-within:border-[rgb(31,122,70)] focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(31,122,70,0.12)]`,
+											children: [/* @__PURE__ */ jsx("span", {
+												className: "shrink-0 select-none font-mono text-sm text-[rgba(27,28,26,0.55)]",
+												children: "+62"
+											}), /* @__PURE__ */ jsx("input", {
+												id: "inquiry-contact",
+												type: "tel",
+												value: data.contact,
+												onChange: (event) => setData("contact", sanitizeLocalWhatsAppInput(event.target.value)),
+												className: "min-w-0 flex-1 border-0 bg-transparent px-1 py-3.5 text-base outline-none",
+												autoComplete: "tel-national",
+												inputMode: "numeric",
+												pattern: "8[0-9]*",
+												placeholder: copy.contactPlaceholder || "812xxxxxxx",
+												required: true
+											})]
 										}),
 										errors.contact && /* @__PURE__ */ jsx("p", {
 											className: "mt-1.5 text-sm text-red-700",

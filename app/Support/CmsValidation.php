@@ -35,7 +35,7 @@ class CmsValidation
     public static function whatsappNumber(): array
     {
         return array_merge(self::required('Nomor WhatsApp'), [
-            'regex' => 'Format nomor belum benar. Gunakan angka saja, contoh: 6281234567890 (tanpa + atau spasi).',
+            'regex' => 'Format nomor belum benar. Isi mulai dari 8… tanpa 0 di depan. Contoh: 81234567890.',
         ]);
     }
 
