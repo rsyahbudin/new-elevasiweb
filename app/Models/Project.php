@@ -57,6 +57,7 @@ class Project extends Model implements HasMedia
     public function scopeOrdered(Builder $query): Builder
     {
         return $query
+            ->orderByDesc('year_completed')
             ->orderBy('sort_order')
             ->orderByDesc('published_at');
     }
